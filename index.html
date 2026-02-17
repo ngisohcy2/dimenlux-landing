@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content="DimenLux & Co — premium products. Store launching soon." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0b0f1a" />
+
+    <title>DimenLux & Co — Launching Soon</title>
+
+    <link rel="preload" href="/styles.css" as="style" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+
+  <body>
+    <header class="wrap">
+      <nav class="nav">
+        <div class="brand" aria-label="Brand">DimenLux <span class="muted">&amp; Co</span></div>
+        <a class="pill" href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main class="wrap">
+      <section class="hero" aria-label="Hero">
+        <div class="badge">Launching soon</div>
+        <h1>Premium, simple, and trusted.</h1>
+        <p class="lead">
+          DimenLux &amp; Co is preparing a curated store with clear pricing and secure payments.
+          We’re building something clean, fast, and professional.
+        </p>
+
+        <div class="cta">
+          <a class="btn primary" href="#notify">Get launch updates</a>
+          <a class="btn ghost" href="#about">About us</a>
+        </div>
+
+        <div class="cards">
+          <article class="card">
+            <h3>Secure checkout</h3>
+            <p>Payments handled with modern security standards.</p>
+          </article>
+          <article class="card">
+            <h3>Curated products</h3>
+            <p>Focused selection with transparent prices.</p>
+          </article>
+          <article class="card">
+            <h3>Fast experience</h3>
+            <p>Lightweight pages built for speed.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="about" class="section" aria-label="About">
+        <h2>About DimenLux &amp; Co</h2>
+        <p>
+          We’re a new online store focused on premium, well-presented products. Our launch site is live so customers
+          can verify the brand while we finish the full storefront.
+        </p>
+      </section>
+
+      <section id="notify" class="section" aria-label="Notify">
+        <h2>Get notified</h2>
+        <p>Drop your email and we’ll announce when the store is live. (This saves locally for now.)</p>
+
+        <form class="form" id="notifyForm" autocomplete="on">
+          <label class="sr-only" for="email">Email address</label>
+          <input id="email" name="email" type="email" inputmode="email" placeholder="you@example.com" required />
+          <button class="btn primary" type="submit">Notify me</button>
+        </form>
+
+        <div class="notice" id="notice" role="status" aria-live="polite"></div>
+      </section>
+
+      <section id="contact" class="section" aria-label="Contact">
+        <h2>Contact</h2>
+        <p>
+          Email: <a href="mailto:contact@dimenlux.co.uk">contact@dimenlux.co.uk</a><br />
+          Domain: <strong>dimenlux.co.uk</strong>
+        </p>
+      </section>
+
+      <footer class="footer">
+        <p>© <span id="year"></span> DimenLux &amp; Co. All rights reserved.</p>
+      </footer>
+    </main>
+
+    <script src="/script.js" defer></script>
+  </body>
+</html>
