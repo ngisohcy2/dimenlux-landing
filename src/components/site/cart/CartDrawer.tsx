@@ -56,7 +56,7 @@ export function CartDrawer() {
                   key={item.id}
                   className="flex gap-4 rounded-xl border border-white/10 bg-white/5 p-3"
                 >
-                  {item.image && (
+                  {item.image && item.image.trim() !== '' && (
                     <div className="relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-lg">
                       <Image
                         src={item.image}

@@ -19,7 +19,11 @@ export default buildConfig({
   },
   collections: [Users, Media, Products],
   editor: lexicalEditor({}),
-  secret: process.env.PAYLOAD_SECRET || 'fallback-secret',
+  secret: (() => {
+    const s = process.env.PAYLOAD_SECRET;
+    if (!s) throw new Error('PAYLOAD_SECRET environment variable is required');
+    return s;
+  })(),
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },

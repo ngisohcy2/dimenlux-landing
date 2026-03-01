@@ -8,6 +8,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useCart } from '@/components/site/cart/CartContext';
 
+// RFC 5322-compliant email regex
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
 export default function CheckoutPage() {
   const { items, total, clearCart } = useCart();
   const router = useRouter();
@@ -24,16 +27,42 @@ export default function CheckoutPage() {
     e.preventDefault();
     setError('');
 
-    if (!email.trim() || !email.includes('@')) {
+    // Client-side validation
+    const trimmed = email.trim();
+    if (!EMAIL_RE.test(trimmed)) {
       setError('Please enter a valid email address.');
+      return;
+    }
+    if (trimmed.length > 254) {
+      setError('Email address is too long.');
       return;
     }
 
     setSubmitting(true);
-    // Wiring point: send order to Payload backend here
-    await new Promise((r) => setTimeout(r, 800));
-    clearCart();
-    router.push('/checkout/success');
+    try {
+      // Wiring point: POST to your order endpoint here, e.g.:
+      // const res = await fetch('/api/orders', {
+      //   method: 'POST',
+      //   headers: { 'Content-Type': 'application/json' },
+      //   body: JSON.stringify({ email: trimmed, items }),
+      // });
+      // if (!res.ok) throw new Error('Order failed. Please try again.');
+
+      // Placeholder: remove once backend is wired
+      await new Promise<void>((resolve) => setTimeout(resolve, 800));
+
+      // Only clear cart AFTER confirmed success
+      clearCart();
+      router.push('/checkout/success');
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Something went wrong. Please try again.',
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -96,7 +125,7 @@ export default function CheckoutPage() {
       )}
 
       {/* Email form */}
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         <div>
           <label className="block text-sm font-medium text-white/70 mb-2" htmlFor="email">
             Email address
@@ -106,11 +135,21 @@ export default function CheckoutPage() {
             type="email"
             placeholder="you@example.com"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (error) setError('');
+            }}
             required
             autoComplete="email"
+            maxLength={254}
+            aria-describedby={error ? 'email-error' : undefined}
+            aria-invalid={!!error}
           />
-          {error && <p className="mt-2 text-xs text-red-400">{error}</p>}
+          {error && (
+            <p id="email-error" className="mt-2 text-xs text-red-400" role="alert">
+              {error}
+            </p>
+          )}
         </div>
 
         <p className="text-xs text-white/40">

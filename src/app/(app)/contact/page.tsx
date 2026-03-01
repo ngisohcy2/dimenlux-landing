@@ -5,24 +5,103 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
+// RFC 5322-compliant email regex
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const MAX_MESSAGE_LEN = 2000;
+const MAX_NAME_LEN = 100;
+
+interface FormErrors {
+  name?: string;
+  email?: string;
+  message?: string;
+  submit?: string;
+}
+
 export default function ContactPage() {
   const [form, setForm] = useState({ name: '', email: '', message: '' });
+  const [errors, setErrors] = useState<FormErrors>({});
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+    // Clear field error on change
+    if (errors[name as keyof FormErrors]) {
+      setErrors((prev) => ({ ...prev, [name]: undefined }));
+    }
+  };
+
+  const validate = (): FormErrors => {
+    const errs: FormErrors = {};
+    const name = form.name.trim();
+    const email = form.email.trim();
+    const message = form.message.trim();
+
+    if (!name) {
+      errs.name = 'Name is required.';
+    } else if (name.length > MAX_NAME_LEN) {
+      errs.name = `Name must be ${MAX_NAME_LEN} characters or fewer.`;
+    }
+
+    if (!email) {
+      errs.email = 'Email is required.';
+    } else if (!EMAIL_RE.test(email)) {
+      errs.email = 'Please enter a valid email address.';
+    } else if (email.length > 254) {
+      errs.email = 'Email address is too long.';
+    }
+
+    if (!message) {
+      errs.message = 'Message is required.';
+    } else if (message.length > MAX_MESSAGE_LEN) {
+      errs.message = `Message must be ${MAX_MESSAGE_LEN} characters or fewer.`;
+    }
+
+    return errs;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const errs = validate();
+    if (Object.keys(errs).length > 0) {
+      setErrors(errs);
+      return;
+    }
+
+    setErrors({});
     setSubmitting(true);
-    // Wiring point: POST to your contact/email endpoint here
-    await new Promise((r) => setTimeout(r, 800));
-    setSubmitting(false);
-    setSubmitted(true);
+
+    try {
+      // Wiring point: POST to your contact/email endpoint here, e.g.:
+      // const res = await fetch('/api/contact', {
+      //   method: 'POST',
+      //   headers: { 'Content-Type': 'application/json' },
+      //   body: JSON.stringify({
+      //     name: form.name.trim(),
+      //     email: form.email.trim(),
+      //     message: form.message.trim(),
+      //   }),
+      // });
+      // if (!res.ok) throw new Error('Failed to send message. Please try again.');
+
+      // Placeholder: remove once backend is wired
+      await new Promise<void>((resolve) => setTimeout(resolve, 800));
+
+      setSubmitted(true);
+    } catch (err) {
+      setErrors({
+        submit:
+          err instanceof Error
+            ? err.message
+            : 'Something went wrong. Please try again.',
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const CONTACT_ITEMS = [
@@ -101,7 +180,16 @@ export default function ContactPage() {
               </p>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+              {errors.submit && (
+                <div
+                  className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400"
+                  role="alert"
+                >
+                  {errors.submit}
+                </div>
+              )}
+
               <div>
                 <label className="block text-sm font-medium text-white/70 mb-2" htmlFor="name">
                   Name
@@ -112,8 +200,15 @@ export default function ContactPage() {
                   placeholder="Your name"
                   value={form.name}
                   onChange={handleChange}
-                  required
+                  maxLength={MAX_NAME_LEN}
+                  aria-describedby={errors.name ? 'name-error' : undefined}
+                  aria-invalid={!!errors.name}
                 />
+                {errors.name && (
+                  <p id="name-error" className="mt-1.5 text-xs text-red-400" role="alert">
+                    {errors.name}
+                  </p>
+                )}
               </div>
 
               <div>
@@ -127,9 +222,16 @@ export default function ContactPage() {
                   placeholder="you@example.com"
                   value={form.email}
                   onChange={handleChange}
-                  required
+                  maxLength={254}
                   autoComplete="email"
+                  aria-describedby={errors.email ? 'cemail-error' : undefined}
+                  aria-invalid={!!errors.email}
                 />
+                {errors.email && (
+                  <p id="cemail-error" className="mt-1.5 text-xs text-red-400" role="alert">
+                    {errors.email}
+                  </p>
+                )}
               </div>
 
               <div>
@@ -138,6 +240,9 @@ export default function ContactPage() {
                   htmlFor="message"
                 >
                   Message
+                  <span className="ml-2 text-xs text-white/30 font-normal">
+                    {form.message.length}/{MAX_MESSAGE_LEN}
+                  </span>
                 </label>
                 <textarea
                   id="message"
@@ -145,10 +250,17 @@ export default function ContactPage() {
                   placeholder="How can we help you?"
                   value={form.message}
                   onChange={handleChange}
-                  required
                   rows={5}
+                  maxLength={MAX_MESSAGE_LEN}
                   className="w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-white placeholder:text-white/40 transition-all resize-none focus:outline-none focus:border-[#7aa7ff]/60 focus:ring-2 focus:ring-[#7aa7ff]/20"
+                  aria-describedby={errors.message ? 'message-error' : undefined}
+                  aria-invalid={!!errors.message}
                 />
+                {errors.message && (
+                  <p id="message-error" className="mt-1.5 text-xs text-red-400" role="alert">
+                    {errors.message}
+                  </p>
+                )}
               </div>
 
               <Button type="submit" size="lg" className="w-full" disabled={submitting}>

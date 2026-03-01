@@ -3,7 +3,12 @@ import type { CollectionConfig } from 'payload';
 export const Products: CollectionConfig = {
   slug: 'products',
   access: {
+    // Public read for storefront
     read: () => true,
+    // Only authenticated users (admins) can mutate
+    create: ({ req }) => Boolean(req.user),
+    update: ({ req }) => Boolean(req.user),
+    delete: ({ req }) => Boolean(req.user),
   },
   admin: {
     useAsTitle: 'title',
